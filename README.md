@@ -476,12 +476,6 @@ Durante a Sprint 01, a equipe aplicou a prática de **Pair Programming (Driver /
   * **Autora:** Jennifer Dantas
   * **Foco:** Protótipo navegável do sistema operacional fictício, com os 5 dias da narrativa e os principais apps e mecânicas. Criado quando a IA ainda se chamava NEXUS, antes do rebranding para Maya.
   * **Arquivo:** [nexus_os_prototype.html](Maya_OS_Build_Oficial_Reborn/docs/nexus_os_prototype.html)
-
-- **Documentação Técnica e Artefatos Complementares do Projeto Integrador:**
-  * **Guia de Contribuição e Padrões da Equipe:** [CONTRIBUTING.md](CONTRIBUTING.md)
-  * **Relatório Técnico e Suíte de Testes do Backend C:** [RELATORIO_TESTES_E_ALTERACOES.md](Maya_OS_Build_Oficial_Reborn/backend/RELATORIO_TESTES_E_ALTERACOES.md)
-  * **Especificação do Roteiro Revisado v2.1 (9 Tasks e Finais):** [18_roteiro_v2.md](Maya_OS_Build_Oficial_Reborn/docs/18_roteiro_v2.md)
-  * **Arquitetura de Interface e UX v2.2 (Godot 4 / HumaxOS):** [19_ux_v22.md](Maya_OS_Build_Oficial_Reborn/docs/19_ux_v22.md) e [README da Build Oficial](Maya_OS_Build_Oficial_Reborn/README.md)
 ---
 
 ## 📹 Evidências e Screencasts (Unidade 1 & Unidade 2)
