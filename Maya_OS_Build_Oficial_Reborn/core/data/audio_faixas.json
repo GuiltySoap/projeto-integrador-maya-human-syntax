@@ -1,17 +1,22 @@
 {
  "versao": 1,
- "comentario": "Catálogo de trilhas dinâmicas (clímax e epílogos). 'arquivo' é o nome SEM extensão em res://shared/assets/audio/ (.ogg, .wav ou .mp3). Arquivo ausente cai em 'fallback' (outro id deste catálogo); sem fallback, a trilha atual continua. volume_db é somado ao volume base da música; o volume do jogador (Geral/Música) vale sempre por cima, nos barramentos.",
+ "comentario": "Catálogo de trilhas dinâmicas (clímax e epílogos). 'arquivo' é o nome SEM extensão em res://shared/assets/audio/ (.ogg, .wav ou .mp3). Arquivo ausente cai em 'fallback' (outro id deste catálogo); o clímax usa bgm_dia_5 ('default'), enquanto os finais/créditos usam trilhas calmas e atmosféricas (bgm_dia_1..4) para nunca repetir a música tensa de confronto da Task 9.",
  "faixa_padrao": "default",
  "fade_padrao_s": 1.6,
  "faixas": [
   {"id": "default", "arquivo": "bgm_dia_5", "volume_db": 0.0, "loop": true, "bus": "BGM", "fallback": ""},
+  {"id": "credits_serene", "arquivo": "bgm_dia_1", "volume_db": -3.5, "loop": true, "bus": "BGM", "fallback": ""},
+  {"id": "credits_reflective", "arquivo": "bgm_dia_2", "volume_db": -3.5, "loop": true, "bus": "BGM", "fallback": ""},
+  {"id": "credits_pensive", "arquivo": "bgm_dia_3", "volume_db": -3.5, "loop": true, "bus": "BGM", "fallback": ""},
+  {"id": "credits_somber", "arquivo": "bgm_dia_4", "volume_db": -3.5, "loop": true, "bus": "BGM", "fallback": ""},
   {"id": "climax", "arquivo": "bgm_climax", "volume_db": 0.0, "loop": true, "bus": "BGM", "fallback": "default", "fade_s": 2.2},
-  {"id": "final_acceptance", "arquivo": "bgm_final_aceitacao", "volume_db": -2.0, "loop": true, "bus": "BGM", "fallback": "default", "fade_s": 2.5},
-  {"id": "final_autonomy", "arquivo": "bgm_final_autonomia", "volume_db": -2.0, "loop": true, "bus": "BGM", "fallback": "default", "fade_s": 2.5},
-  {"id": "final_middle_01", "arquivo": "bgm_final_meio_01", "volume_db": -2.0, "loop": true, "bus": "BGM", "fallback": "default", "fade_s": 2.5},
-  {"id": "final_middle_02", "arquivo": "bgm_final_meio_02", "volume_db": -2.0, "loop": true, "bus": "BGM", "fallback": "default", "fade_s": 2.5},
-  {"id": "final_rafael_01", "arquivo": "bgm_final_rafael_01", "volume_db": -2.0, "loop": true, "bus": "BGM", "fallback": "default", "fade_s": 2.5},
-  {"id": "final_rafael_02", "arquivo": "bgm_final_rafael_02", "volume_db": -2.0, "loop": true, "bus": "BGM", "fallback": "default", "fade_s": 2.5}
+  {"id": "final_acceptance", "arquivo": "bgm_final_aceitacao", "volume_db": -3.0, "loop": true, "bus": "BGM", "fallback": "credits_somber", "fade_s": 2.5},
+  {"id": "final_autonomy", "arquivo": "bgm_final_autonomia", "volume_db": -3.0, "loop": true, "bus": "BGM", "fallback": "credits_serene", "fade_s": 2.5},
+  {"id": "final_middle_01", "arquivo": "bgm_final_meio_01", "volume_db": -3.0, "loop": true, "bus": "BGM", "fallback": "credits_reflective", "fade_s": 2.5},
+  {"id": "final_middle_02", "arquivo": "bgm_final_meio_02", "volume_db": -3.0, "loop": true, "bus": "BGM", "fallback": "credits_pensive", "fade_s": 2.5},
+  {"id": "final_rafael_01", "arquivo": "bgm_final_rafael_01", "volume_db": -3.0, "loop": true, "bus": "BGM", "fallback": "credits_pensive", "fade_s": 2.5},
+  {"id": "final_rafael_02", "arquivo": "bgm_final_rafael_02", "volume_db": -3.0, "loop": true, "bus": "BGM", "fallback": "credits_reflective", "fade_s": 2.5},
+  {"id": "final_deleted", "arquivo": "bgm_final_deletada", "volume_db": -3.0, "loop": true, "bus": "BGM", "fallback": "credits_serene", "fade_s": 2.5}
  ],
  "eventos": {
   "climax_started": "climax",
@@ -24,6 +29,7 @@
   "meio_termo_1": "final_middle_01",
   "meio_termo_2": "final_middle_02",
   "rafael_1": "final_rafael_01",
-  "rafael_2": "final_rafael_02"
+  "rafael_2": "final_rafael_02",
+  "maya_deletada": "final_deleted"
  }
 }

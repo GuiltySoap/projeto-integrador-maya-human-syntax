@@ -20,8 +20,9 @@ const COR_FINAL := {
 	"meio_termo_2": "#f59e0b",
 	"rafael_1": "#a855f7",
 	"rafael_2": "#10b981",
+	"maya_deletada": "#06b6d4",
 }
-const FINAIS_POSITIVOS: PackedStringArray = ["recusa_total", "meio_termo_1", "rafael_2"]
+const FINAIS_POSITIVOS: PackedStringArray = ["recusa_total", "meio_termo_1", "rafael_2", "maya_deletada"]
 
 var _id: String = ""
 var _dados: Dictionary = {}
@@ -79,6 +80,8 @@ func _resumo_sessao_texto() -> String:
 		rafael_txt = "Investigação profunda concluída"
 	elif GerenciadorEstado.tem_flag("rafael_investigado"):
 		rafael_txt = "Investigação parcial"
+	if _id == "maya_deletada":
+		return "Núcleo da Maya: Deletado (0 processos)  ·  Permissões: 0/5  ·  Caso Rafael: %s" % rafael_txt
 	return "Permissões ativas ao final: %d/5  ·  Caso Rafael: %s" % [perms, rafael_txt]
 
 
@@ -349,7 +352,8 @@ func _mostrar_creditos_do_final() -> void:
 		+ "[color=#94a3b8]Backend C (v2.1) · Testes · Integração · Rastreabilidade[/color]"
 	)
 	blocos.append("[color=#94a3b8]TECNOLOGIA[/color]\nGodot Engine 4 · GDScript · C11 · HumaxOS")
-	blocos.append("[color=%s][b]Obrigado por jogar.[/b][/color]\n[i][color=#fbbf24]Você permite?[/color][/i]\n\n\n\n" % cor_hex)
+	var frase_fecho: String = "Nenhum processo decidindo por você." if _id == "maya_deletada" else "Você permite?"
+	blocos.append("[color=%s][b]Obrigado por jogar.[/b][/color]\n[i][color=#fbbf24]%s[/color][/i]\n\n\n\n" % [cor_hex, frase_fecho])
 
 	_texto.clear()
 	_texto.append_text("[center]" + "\n\n\n".join(blocos) + "[/center]")
