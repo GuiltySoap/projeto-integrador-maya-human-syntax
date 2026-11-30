@@ -8,10 +8,35 @@
    "somente_leitura": true
   },
   {
+   "caminho": "/sistema/.protocolo_emergencia.txt",
+   "tipo": "arquivo",
+   "oculto": true,
+   "somente_leitura": true,
+   "conteudo": "PROTOCOLO DE CONTENÇÃO — LABORATÓRIO CESAR SCHOOL (HUMAXOS 1.0)\nRegistro técnico #04 — Pós-devolução de equipamento\n\nObservação: encerrar a sessão ou reiniciar o sistema NÃO remove o daemon\nresidente da assistente integrada (maya-core).\n\nPara interromper TODAS as ações da Maya e remover o núcleo permanentemente:\n  1. Abra o Terminal (Ctrl+Shift+T) e trave todos os processos ativos:\n       parar maya\n  2. Com o processo parado, delete o núcleo pelo Terminal:\n       deletar maya\n     (ou exclua /sistema/aplicativos/maya_core.txt pelo app Arquivos)",
+   "meta": {
+    "Origem": "Suporte Técnico — Laboratório"
+   },
+   "ao_abrir": [
+    {
+     "flag": "pista_protocolo_lida"
+    }
+   ]
+  },
+  {
    "caminho": "/sistema/aplicativos",
    "tipo": "pasta",
    "somente_leitura": true,
    "id": "pasta_aplicativos"
+  },
+  {
+   "caminho": "/sistema/aplicativos/maya_core.txt",
+   "tipo": "arquivo",
+   "somente_leitura": true,
+   "visivel_se": "!flag:maya_deletada",
+   "conteudo": "SERVIÇO RESIDENTE: maya-core v1.0 (HumaxOS)\nPID: 001 · PRIORIDADE: CRÍTICA\nSTATUS: EM EXECUÇÃO (proteção contra exclusão ativa)\nMÓDULOS: rotina, desktop-guard, mensageiro-hook, mural-sync\n\n[!] Enquanto o serviço estiver EM EXECUÇÃO, este núcleo não pode ser removido.",
+   "meta": {
+    "Serviço": "maya-core (daemon residente)"
+   }
   },
   {
    "caminho": "/home",
