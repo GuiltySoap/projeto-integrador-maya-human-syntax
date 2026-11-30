@@ -136,8 +136,10 @@ static func completar_estado() -> void:
 
 
 # ------------------------------------------------------------------ autorização explícita (sistema central)
-## A Maya PODE executar a ação protegida por `id_perm`? (Só com a permissão concedida.)
+## A Maya PODE executar a ação protegida por `id_perm`? (Só com a permissão concedida e sem processos interrompidos.)
 static func maya_pode(id_perm: String) -> bool:
+	if GerenciadorEstado.tem_flag("maya_parada") or GerenciadorEstado.tem_flag("maya_deletada"):
+		return false
 	return existe(id_perm) and valor(id_perm)
 
 

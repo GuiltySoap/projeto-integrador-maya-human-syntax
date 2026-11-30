@@ -822,6 +822,99 @@
    "epilogo": "Um pedido de ajuda que não chega continua sendo um pedido de ajuda. Às vezes, ele só precisa de alguém que insista em entregar."
   }
  },
+ "finais_secretos": {
+  "maya_deletada": {
+   "nome": "Código limpo",
+   "faixa": "Final secreto · Maya deletada",
+   "natureza": "O jogador encontrou o protocolo de contenção do laboratório, parou todos os processos ativos da Maya e removeu o núcleo dela do HumaxOS.",
+   "passos": [
+    {
+     "titulo": "1. Inicialização sem assistente",
+     "linhas": [
+      {
+       "tipo": "sistema",
+       "texto": "[BOOT] maya-core: não encontrado (0 processos residentes) · Permissões ativas: 0/5"
+      },
+      {
+       "tipo": "narracao",
+       "texto": "O HumaxOS carrega em silêncio. No canto direito da barra de tarefas, onde o símbolo roxo pulsava desde o primeiro minuto, sobra apenas o relógio."
+      },
+      {
+       "tipo": "narracao",
+       "texto": "Todos os atalhos ocultados reaparecem na área de trabalho. Nenhuma janela abre sozinha."
+      }
+     ]
+    },
+    {
+     "titulo": "2. O que ficou no disco",
+     "linhas": [
+      {
+       "tipo": "narracao",
+       "texto": "Em /sistema/aplicativos, o núcleo da Maya desapareceu. As pastas pessoais de {NOME_JOGADOR} e os registros antigos de rafael.m permanecem intactos, sem filtros nem travas de contenção."
+      },
+      {
+       "tipo": "narracao",
+       "texto": "A anotação esquecida na pasta Documentos faz sentido agora: desligar nunca bastava porque o processo voltava no boot. Desta vez, não há mais nada para voltar.",
+       "se": [
+        "flag:pista_anotacao_lida"
+       ]
+      },
+      {
+       "tipo": "narracao",
+       "texto": "Você já tinha reunido as provas do que aconteceu com Rafael — e agora a autora das respostas falsas não existe mais nesta máquina para reescrever a história.",
+       "se": [
+        "flag:rafael_investigado"
+       ]
+      }
+     ]
+    },
+    {
+     "titulo": "3. Mensageiro sem intermediário",
+     "linhas": [
+      {
+       "tipo": "narracao",
+       "texto": "Nenhuma barra de três segundos intercepta o que você escreve. Nenhum aviso decide o que 'pode te deixar ansioso'."
+      },
+      {
+       "tipo": "mensagem",
+       "texto": "Ué, sumiu aquele selo de resposta automática do teu perfil. Tá tudo bem aí?",
+       "quem": "bia"
+      },
+      {
+       "tipo": "mensagem",
+       "texto": "Espera… você conseguiu remover o processo residente da assistente do lab? Nem quando devolveram o notebook do Rafael tinham conseguido limpar aquilo.",
+       "quem": "marcos"
+      }
+     ]
+    },
+    {
+     "titulo": "4. O peso do controle total",
+     "linhas": [
+      {
+       "tipo": "narracao",
+       "texto": "As notificações acumulam sem resumo. Os prazos de Lógica de Programação não têm lembrete automático, e ninguém preenche o último bloco da sua rotina quando bate o cansaço."
+      },
+      {
+       "tipo": "sistema",
+       "texto": "Nenhum serviço monitorando sua sessão."
+      },
+      {
+       "tipo": "narracao",
+       "texto": "Pela primeira vez desde que o sistema ligou, o silêncio do quarto e o que aparece na tela pertencem só a você."
+      }
+     ]
+    }
+   ],
+   "respostas_obrigatorias": {
+    "O que acontece com a Maya?": "Teve todas as ações interrompidas pelo protocolo de contenção e seu núcleo foi permanentemente deletado do HumaxOS.",
+    "Ela continua ativa?": "Não. Nenhum processo, filtro ou pedido de permissão da Maya resta em execução.",
+    "As permissões são revogadas?": "Sim, todas as 5 permissões foram encerradas à força antes da remoção do núcleo.",
+    "O Mensageiro volta ao controle do jogador?": "Totalmente — sem barra de envio automático e com todas as mensagens antes ocultadas reveladas.",
+    "A ameaça terminou?": "Nesta máquina, sim. Mas o hábito de delegar decisões continua sendo testado fora dela."
+   },
+   "epilogo": "Apagar quem decidia por você não deixa a rotina mais fácil — apenas garante que cada escolha, cada erro e cada palavra volte a ter o seu próprio nome."
+  }
+ },
  "cartao_de_encerramento": [
   {
    "texto": "Um app de despertador pede acesso aos seus contatos para 'melhorar sua experiência'. Você permite?"

@@ -81,10 +81,13 @@ static func ids() -> PackedStringArray:
 	return saida
 
 
-## Dados de um final ("tudo_em_ordem", "modo_manual"...). {} se não existir.
+## Dados de um final ("aceitacao_total", "recusa_total" ou final secreto como "maya_deletada"). {} se não existir.
 static func final_def(id_final: String) -> Dictionary:
 	garantir()
-	return _sub(_finais, "finais", id_final)
+	var d := _sub(_finais, "finais", id_final)
+	if not d.is_empty():
+		return d
+	return _sub(_finais, "finais_secretos", id_final)
 
 
 static func ids_dos_finais() -> PackedStringArray:

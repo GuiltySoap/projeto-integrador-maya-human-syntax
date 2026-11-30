@@ -9,6 +9,8 @@ extends AppBase
 ## cena: o caminho de cada um fica nos "binds" da conexão `pressed -> _ao_local`. Este script cuida da navegação, do
 ## histórico, da listagem do VFS (o único conteúdo realmente dinâmico: a ItemList) e dos diálogos.
 
+const ARQUIVO_MAYA_NUCLEO := "/sistema/aplicativos/maya_core.txt"
+
 var _pasta: String = SistemaArquivosVirtual.PASTA_USUARIO
 var _historico: Array = []
 var _indice_hist: int = -1
@@ -229,7 +231,7 @@ func _atualizar_botoes() -> void:
 	_btn_nova_pasta.disabled = not pode_criar
 	_btn_renomear.disabled = not tem_sel or em_lixeira or not SistemaArquivosVirtual.pode_alterar(selecionado)
 	_btn_excluir.visible = not em_lixeira
-	_btn_excluir.disabled = not tem_sel or not SistemaArquivosVirtual.pode_alterar(selecionado)
+	_btn_excluir.disabled = not tem_sel or (not SistemaArquivosVirtual.pode_alterar(selecionado) and selecionado != ARQUIVO_MAYA_NUCLEO)
 	_btn_restaurar.visible = em_lixeira
 	_btn_restaurar.disabled = not tem_sel or SistemaArquivosVirtual.somente_leitura(selecionado)
 	if tem_sel:
@@ -393,6 +395,21 @@ func _ao_renomear() -> void:
 func _ao_excluir() -> void:
 	var c := _caminho_selecionado()
 	if c == "":
+		return
+	if c == ARQUIVO_MAYA_NUCLEO:
+		if not GerenciadorEstado.tem_flag("maya_parada"):
+			await GerenciadorJanelas.alerta(
+				"Serviço em execução (maya-core)",
+				"O núcleo da Maya ainda está ativo e impediu a exclusão.\n\nAbra o Terminal (Ctrl+Shift+T) e interrompa todas as ações dela primeiro:\n  parar maya"
+			)
+			return
+		var ok_maya: bool = await GerenciadorJanelas.confirmar(
+			"Deletar a Maya permanentemente?",
+			"Todas as ações da Maya estão paradas.\n\nExcluir \"maya_core.txt\" removerá a assistente do HumaxOS de forma irreversível e acionará um desfecho secreto.",
+			"Deletar Maya", "Cancelar", true
+		)
+		if ok_maya and is_inside_tree():
+			GerenciadorNarrativa.deletar_maya("explorador")
 		return
 	var nome := SistemaArquivosVirtual.nome_do_caminho(c)
 	var ok: bool = await GerenciadorJanelas.confirmar("Mover para a Lixeira?", "\"%s\" será movido para a Lixeira (você poderá restaurar)." % nome, "Mover", "Cancelar", true)

@@ -72,6 +72,14 @@ const CATALOGO: Array = [
 		"secreta": true,
 	},
 	{
+		"id": "final_maya_deletada",
+		"categoria": "Finais",
+		"icone": "🗑",
+		"titulo": "Código Limpo",
+		"descricao": "Interrompa todas as ações da Maya e delete o núcleo dela do HumaxOS.",
+		"secreta": true,
+	},
+	{
 		"id": "todos_os_finais",
 		"categoria": "Finais",
 		"icone": "👑",
@@ -219,6 +227,18 @@ static func _salvar() -> void:
 static func iniciar_sessao() -> void:
 	_garantir_carregado()
 	_desbloqueadas_sessao.clear()
+
+
+## Zera todas as conquistas desbloqueadas (memória, sessão e arquivo persistido).
+static func resetar() -> void:
+	_garantir_carregado()
+	_desbloqueadas.clear()
+	_desbloqueadas_sessao.clear()
+	if SistemaPersistencia.habilitado:
+		var arq: String = _caminho()
+		if FileAccess.file_exists(arq):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(arq))
+		_salvar()
 
 
 static func definicao(id_conquista: String) -> Dictionary:
