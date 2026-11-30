@@ -13,6 +13,7 @@
 #include "../bk_common.h"
 #include "../bk_estado.h"
 #include "../bk_maya_v21.h"
+#include "../bk_missoes_pif.h"
 #include "../cJSON.h"
 #include "../game.h"
 #include "../json_loader.h"
@@ -1129,6 +1130,44 @@ static void teste_maya_v21(void) {
     CHECK(strcmp(r2.choice_id, "t3_3_por_que_acessou") == 0);
 }
 
+static void teste_missoes_pif(void) {
+    bk_jogador_pif jog;
+    bk_pif_inicializar_jogador(&jog, "Tharcylo");
+    CHECK(strcmp(jog.nome, "Tharcylo") == 0);
+    CHECK(jog.pontuacao_acumulada == 0 && jog.missoes_concluidas == 0 && jog.estado == BK_SESSAO_MENU);
+
+    bk_jogador_pif padrao;
+    bk_pif_inicializar_jogador(&padrao, "");
+    CHECK(strcmp(padrao.nome, "Estudante") == 0);
+
+    /* Verifica as 3 missoes, enums, union e matriz 2D de alternativas */
+    const bk_missao_logica *m1 = bk_pif_obter_missao(1);
+    const bk_missao_logica *m2 = bk_pif_obter_missao(2);
+    const bk_missao_logica *m3 = bk_pif_obter_missao(3);
+    CHECK(m1 != NULL && m2 != NULL && m3 != NULL && bk_pif_obter_missao(0) == NULL && bk_pif_obter_missao(4) == NULL);
+    CHECK(m1->dificuldade == BK_DIF_INICIANTE && !m1->usa_chave_textual && m1->credencial.codigo_setor == 501);
+    CHECK(m2->dificuldade == BK_DIF_INTERMEDIARIO && m2->usa_chave_textual && strcmp(m2->credencial.chave_textual, "RAFAEL-T7") == 0);
+    CHECK(m3->dificuldade == BK_DIF_AVANCADO && m3->usa_chave_textual && strcmp(m3->credencial.chave_textual, "ROOT-PURGE") == 0);
+
+    /* Correcao de respostas das questoes (gabarito estruturado) */
+    CHECK(bk_pif_corrigir_resposta(&m1->perguntas[0], 2) && !bk_pif_corrigir_resposta(&m1->perguntas[0], 1));
+    CHECK(bk_pif_corrigir_resposta(&m2->perguntas[0], 2) && bk_pif_corrigir_resposta(&m2->perguntas[1], 2));
+    CHECK(bk_pif_corrigir_resposta(&m3->perguntas[0], 3) && !bk_pif_corrigir_resposta(&m3->perguntas[0], 99));
+
+    /* Bonus recursivo de sequencia e calculo de pontuacao com multiplicador por enum */
+    CHECK(bk_pif_bonus_sequencia_recursivo(0) == 0 && bk_pif_bonus_sequencia_recursivo(1) == 0);
+    CHECK(bk_pif_bonus_sequencia_recursivo(2) == 20 && bk_pif_bonus_sequencia_recursivo(3) == 50);
+    CHECK(bk_pif_calcular_pontuacao(BK_DIF_INICIANTE, 300, 3) == 350);
+    CHECK(bk_pif_calcular_pontuacao(BK_DIF_AVANCADO, 450, 3) == 1400);
+
+    /* Atualizacao da matriz 2D de desempenho via ponteiro */
+    bk_pif_registrar_resultado(&jog, 0, 3, 350);
+    bk_pif_registrar_resultado(&jog, 2, 3, 1400);
+    CHECK(jog.missoes_concluidas == 2 && jog.pontuacao_acumulada == 1750);
+    CHECK(jog.matriz_desempenho[0][0] == 1 && jog.matriz_desempenho[0][1] == 3 && jog.matriz_desempenho[0][2] == 350);
+    CHECK(strstr(bk_pif_classificar_autonomia(jog.pontuacao_acumulada), "Autonomia Maxima") != NULL);
+}
+
 int main(void) {
     bk_cjson_instalar_hooks();
     snprintf(g_dir, sizeof g_dir, "%s/maya_bk_XXXXXX", getenv("TMPDIR") != NULL && getenv("TMPDIR")[0] != '\0' ? getenv("TMPDIR") : "/tmp");
@@ -1146,6 +1185,7 @@ int main(void) {
     teste_interativo();
     teste_dialogo();
     teste_maya_v21();
+    teste_missoes_pif();
     /* limpeza da pasta temporária (só arquivos que os testes criaram) */
     char cmd_dir[300];
     snprintf(cmd_dir, sizeof cmd_dir, "%s", g_dir);
