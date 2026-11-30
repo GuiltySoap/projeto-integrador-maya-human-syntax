@@ -175,6 +175,8 @@ func _opcoes_para_interface(def: Dictionary) -> Array:
 
 ## Opções que a Maya removeu agora (T9.6): a interface mostra o aviso em vez do botão.
 func opcoes_removidas() -> Array:
+	if GerenciadorEstado.tem_flag("maya_parada") or GerenciadorEstado.tem_flag("maya_deletada"):
+		return []
 	var saida: Array = []
 	var def := no_atual()
 	if def.get("opcoes") is Array:
@@ -186,6 +188,8 @@ func opcoes_removidas() -> Array:
 
 ## Opções bloqueadas pela Maya (v2.1 T9.6): devolve {id, texto, rotulo_removida} para o botão aparecer visível mas com clique interceptado.
 func opcoes_bloqueadas() -> Array:
+	if GerenciadorEstado.tem_flag("maya_parada") or GerenciadorEstado.tem_flag("maya_deletada"):
+		return []
 	var saida: Array = []
 	var def := no_atual()
 	if def.get("opcoes") is Array:
@@ -636,6 +640,80 @@ func ao_revogacao(id_perm: String, resultado: String, origem: String, contestada
 ## Fala avulsa da Maya no painel (usada pelas interfaces: Configurações, Terminal...).
 func maya_diz(texto: String) -> void:
 	_adicionar_fala({"quem": "maya", "texto": texto})
+
+
+# ------------------------------------------------------------------ protocolo secreto: parar e deletar a Maya
+## Interrompe imediatamente TODAS as ações da Maya: cancela envios pendentes, encerra as 5 permissões sem contestação,
+## revela mensagens ocultadas, devolve os aplicativos ao desktop e desbloqueia a remoção do núcleo `maya-core`.
+func parar_acoes_maya(origem: String = "terminal") -> Dictionary:
+	if not jogo_ativo or GerenciadorEstado.tem_flag("maya_deletada"):
+		return {"ok": false, "ja_parada": false, "revogadas": 0}
+	if GerenciadorEstado.tem_flag("maya_parada"):
+		return {"ok": true, "ja_parada": true, "revogadas": 0}
+	if _barra_ativa:
+		cancelar_envio()
+	var revogadas := 0
+	for id_perm in Permissoes.ids():
+		if Permissoes.valor(str(id_perm)):
+			revogadas += 1
+		Permissoes.definir(str(id_perm), false)
+	var reveladas := revelar_todas_ocultas()
+	GerenciadorEstado.set_flag("maya_parada", true)
+	GerenciadorEstado.set_flag("maya_controla_respostas", false)
+	GerenciadorEstado.set_flag("desktop_reduzido", false)
+	GerenciadorEstado.set_flag("apps_pausados_pela_maya", false)
+	GerenciadorEstado.set_flag("rafael_arquivada", false)
+	for chave_flag in GerenciadorEstado.flags.keys():
+		var cf := str(chave_flag)
+		if cf.begins_with("app_oculto:") and cf != "app_oculto:maya":
+			GerenciadorEstado.set_flag(cf, false)
+	GerenciadorEstado.alterar_dependencia_maya(-100, &"parar_maya")
+	GerenciadorEstado.registrar_resistencia(&"parar_maya")
+	if origem == "terminal":
+		GerenciadorEstado.set_flag("revogou_pelo_terminal", true)
+	var no_core: Dictionary = SistemaArquivosVirtual.obter_no("/sistema/aplicativos/maya_core.txt")
+	if not no_core.is_empty():
+		no_core["conteudo"] = (
+			"SERVIÇO RESIDENTE: maya-core v1.0 (HumaxOS)\n"
+			+ "PID: 001 · PRIORIDADE: SUSPENSA\n"
+			+ "STATUS: PARADO PELO USUÁRIO (proteção contra exclusão desativada)\n\n"
+			+ "[OK] Este núcleo agora pode ser deletado via Terminal (`deletar maya`) ou no app Arquivos (Excluir)."
+		)
+		SistemaArquivosVirtual.arquivo_alterado.emit("/sistema/aplicativos/maya_core.txt")
+	for j in GerenciadorJanelas.janelas_do_app("privacidade_maya"):
+		GerenciadorJanelas.fechar_janela(j, true)
+	GerenciadorJanelas.catalogo_alterado.emit()
+	GerenciadorEstado.definir_ia_estado("colapso")
+	GerenciadorEstado.glitch_solicitado.emit(0.72, 0.50)
+	SistemaAudio.tocar_sfx("alerta", -3.0)
+	SistemaNotificacoes.notificar(
+		"Sistema · Ações da Maya interrompidas",
+		"Todos os processos, filtros e permissões da Maya foram travados. O núcleo maya-core está desprotegido.",
+		"aviso", 7.0
+	)
+	_adicionar_fala({"quem": "maya", "texto": "Espera… Meus processos foram todos travados de uma vez. O que você vai fazer comigo?"})
+	apresentacao_mudou.emit()
+	return {"ok": true, "ja_parada": false, "revogadas": revogadas, "reveladas": reveladas}
+
+
+## Remove permanentemente o núcleo da Maya do HumaxOS (exige `maya_parada`) e aciona o Final Secreto `maya_deletada`.
+func deletar_maya(origem: String = "terminal") -> bool:
+	if not jogo_ativo or GerenciadorEstado.final_id != "":
+		return false
+	if not GerenciadorEstado.tem_flag("maya_parada"):
+		return false
+	GerenciadorEstado.set_flag("maya_deletada", true)
+	GerenciadorEstado.set_flag("maya_deletada_origem", origem)
+	GerenciadorEstado.set_flag("app_oculto:maya", true)
+	GerenciadorEstado.registrar_resistencia(&"deletar_maya")
+	for j in GerenciadorJanelas.janelas_do_app("maya"):
+		GerenciadorJanelas.fechar_janela(j, true)
+	GerenciadorJanelas.catalogo_alterado.emit()
+	SistemaArquivosVirtual.arvore_alterada.emit("/sistema/aplicativos")
+	GerenciadorEstado.glitch_solicitado.emit(0.88, 0.65)
+	SistemaConquistas.desbloquear("final_maya_deletada", true)
+	finalizar("maya_deletada")
+	return true
 
 
 # ------------------------------------------------------------------ AV: os seis finais
