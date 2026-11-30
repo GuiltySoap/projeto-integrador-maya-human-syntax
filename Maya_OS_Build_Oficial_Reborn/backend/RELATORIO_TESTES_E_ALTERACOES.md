@@ -128,7 +128,4 @@ Todas as modificações foram concentradas e aplicadas no diretório oficial `ba
 
 ---
 
-## 3. Conclusão e Integridade do Repositório
 
-* **Nenhum arquivo de `modificacoes_c` foi inserido no projeto**: Os conflitos de linkagem e bugs de buffer daquela versão foram completamente evitados.
-* **O backend oficial em `backend/` está totalmente alinhado com o Roteiro v2 da Maya**: O executável `backend/output/maya_backend.exe` está compilado, testado e pronto para uso.
