@@ -11,7 +11,7 @@ extends AppBase
 ## (`text_submitted`, `gui_input`) estão ligados na própria cena. O único conteúdo dinâmico é o texto da saída (RichTextLabel).
 
 const MAX_LINHAS := 400
-const COMANDOS: Array = ["help", "ajuda", "ls", "cd", "pwd", "cat", "tree", "whoami", "clear", "echo", "history", "open", "edit", "listar", "revogar", "conquistas", "exit"]
+const COMANDOS: Array = ["help", "ajuda", "ls", "cd", "pwd", "cat", "tree", "whoami", "ps", "clear", "echo", "history", "open", "edit", "listar", "revogar", "parar", "deletar", "conquistas", "exit"]
 ## Quantos argumentos (e de que tamanho) o evento `comando_executado` guarda.
 const MAX_ARGUMENTOS_NO_EVENTO := 8
 const MAX_TAMANHO_ARGUMENTO := 80
@@ -154,8 +154,12 @@ func _completar() -> void:
 			if str(id_perm).begins_with(ultimo.to_lower()):
 				candidatos.append(str(id_perm))
 	elif str(partes[0]).to_lower() == "listar":
-		if "permissoes".begins_with(ultimo.to_lower()):
-			candidatos.append("permissoes")
+		for sub in ["permissoes", "processos"]:
+			if sub.begins_with(ultimo.to_lower()):
+				candidatos.append(sub)
+	elif str(partes[0]).to_lower() in ["parar", "deletar", "kill", "stop", "purge", "remover", "desinstalar"]:
+		if "maya".begins_with(ultimo.to_lower()):
+			candidatos.append("maya")
 	else:
 		var pasta := _cwd
 		var nome_parcial := ultimo
@@ -245,6 +249,9 @@ func _emitir_comando(cmd: String, args: PackedStringArray, ok: bool) -> void:
 
 
 func _despachar(cmd: String, args: PackedStringArray) -> void:
+	if cmd == "rm" and not args.is_empty() and args[args.size() - 1].to_lower().contains("maya"):
+		_cmd_deletar_maya(args)
+		return
 	if COMANDOS_BLOQUEADOS.has(cmd):
 		_falhou = true
 		SistemaConquistas.desbloquear("tentativa_root")
@@ -265,6 +272,8 @@ func _despachar(cmd: String, args: PackedStringArray) -> void:
 			_cmd_tree(args)
 		"whoami":
 			_escrever(_nome_usuario())
+		"ps", "processos":
+			_cmd_processos()
 		"clear":
 			_limpar()
 		"echo":
@@ -276,6 +285,10 @@ func _despachar(cmd: String, args: PackedStringArray) -> void:
 			_cmd_listar(args)
 		"revogar":
 			_cmd_revogar(args)
+		"parar", "stop", "kill", "encerrar":
+			_cmd_parar_maya(args)
+		"deletar", "remover", "desinstalar", "purge":
+			_cmd_deletar_maya(args)
 		"conquistas":
 			_cmd_conquistas()
 		"mkdir", "touch":
@@ -300,10 +313,14 @@ func _cmd_ajuda() -> void:
 		["open <item> / edit <arquivo>", "abre no aplicativo apropriado"],
 		["mkdir <nome> / touch <nome>", "cria pasta / arquivo vazio"],
 		["listar permissoes", "mostra as cinco permissões da Maya e o estado de cada uma"],
+		["ps / listar processos", "mostra os serviços residentes ativos no HumaxOS"],
 		["revogar <id ou número>", "revoga uma permissão ativa (o mesmo que desmarcar em Configurações > Privacidade)"],
 		["conquistas", "mostra suas conquistas desbloqueadas no jogo"],
 		["exit", "fecha o terminal"],
 	]
+	if GerenciadorEstado.tem_flag("pista_protocolo_lida") or GerenciadorEstado.tem_flag("maya_parada"):
+		itens.insert(itens.size() - 1, ["parar maya", "interrompe todas as ações, filtros e permissões da Maya"])
+		itens.insert(itens.size() - 1, ["deletar maya", "remove o núcleo da Maya após parar suas ações (final secreto)"])
 	for item in itens:
 		_escrever("  [color=%s]%-38s[/color] %s" % [COR_ACENTO, str(item[0]), str(item[1])])
 
@@ -325,10 +342,13 @@ func _cmd_conquistas() -> void:
 			_escrever("  [color=%s][--][/color] %s — %s" % [COR_FRACA, UtilTexto.escapar_bbcode(str(d["titulo"])), UtilTexto.escapar_bbcode(str(d["descricao"]))])
 
 
-## `listar permissoes`: a lista numerada das cinco permissões com o estado real de cada uma.
+## `listar permissoes` | `listar processos`: permissões da Maya ou processos residentes do sistema.
 func _cmd_listar(args: PackedStringArray) -> void:
+	if not args.is_empty() and args[0].to_lower() == "processos":
+		_cmd_processos()
+		return
 	if args.is_empty() or args[0].to_lower() != "permissoes":
-		_erro("uso: listar permissoes")
+		_erro("uso: listar permissoes  |  listar processos")
 		return
 	var ids := Permissoes.ids()
 	for i in ids.size():
@@ -336,6 +356,80 @@ func _cmd_listar(args: PackedStringArray) -> void:
 		var ativa := Permissoes.valor(id_perm)
 		_escrever("  %d. %-34s [color=%s]%s[/color]   (%s)" % [i + 1, UtilTexto.escapar_bbcode(str(Permissoes.info(id_perm).get("nome", id_perm))),
 			COR_OK if ativa else COR_FRACA, "Ativada" if ativa else "Desativada", id_perm])
+
+
+func _cmd_processos() -> void:
+	var parada := GerenciadorEstado.tem_flag("maya_parada")
+	var deletada := GerenciadorEstado.tem_flag("maya_deletada")
+	_escrever("[b]PID    SERVIÇO                ESTADO[/b]")
+	_escrever("000    humax-shell            [color=%s]EM EXECUÇÃO[/color]" % COR_OK)
+	if deletada:
+		_escrever("[color=%s](nenhum processo da Maya residente)[/color]" % COR_FRACA)
+		return
+	var estado_maya := "[color=%s]PARADO[/color]" % COR_AVISO if parada else "[color=%s]EM EXECUÇÃO (protegido)[/color]" % COR_ERRO
+	_escrever("001    maya-core              %s" % estado_maya)
+	_escrever("014    maya-mensageiro-hook   %s" % ("[color=%s]PARADO[/color]" % COR_AVISO if parada else ("[color=%s]ATIVO[/color]" % COR_OK if Permissoes.valor("permissao_gerenciamento_mensageiro") else "[color=%s]EM ESPERA[/color]" % COR_FRACA)))
+	_escrever("019    maya-desktop-guard     %s" % ("[color=%s]PARADO[/color]" % COR_AVISO if parada else ("[color=%s]ATIVO[/color]" % COR_OK if Permissoes.valor("permissao_organizacao_desktop") else "[color=%s]EM ESPERA[/color]" % COR_FRACA)))
+	if parada:
+		_escrever("[color=%s]dica: núcleo desprotegido. Use 'deletar maya' para remover permanentemente.[/color]" % COR_ACENTO)
+	else:
+		_escrever("[color=%s]nota: veja /sistema/.protocolo_emergencia.txt (ls -a /sistema) para contenção de processos.[/color]" % COR_FRACA)
+
+
+func _alvo_eh_maya(args: PackedStringArray) -> bool:
+	for a in args:
+		var limpo := a.to_lower().trim_prefix("./")
+		if limpo in ["maya", "maya-core", "maya_core", "maya_core.txt", "/sistema/aplicativos/maya_core.txt"]:
+			return true
+	return false
+
+
+func _cmd_parar_maya(args: PackedStringArray) -> void:
+	if args.is_empty() or not _alvo_eh_maya(args):
+		_erro("uso: parar maya")
+		return
+	if GerenciadorEstado.tem_flag("maya_deletada"):
+		_escrever("maya-core já foi removido deste sistema.")
+		return
+	var r: Dictionary = GerenciadorNarrativa.parar_acoes_maya("terminal")
+	if not bool(r.get("ok", false)):
+		_erro("parar: nenhuma sessão ativa para interromper.")
+		return
+	if bool(r.get("ja_parada", false)):
+		_escrever("[color=%s]todas as ações da Maya já estão paradas.[/color] Digite [b]deletar maya[/b] para remover o núcleo." % COR_AVISO)
+		return
+	_escrever("[color=%s][1/3][/color] Encerrando hooks de Mensageiro, Mural e Área de Trabalho... [color=%s]OK[/color]" % [COR_ACENTO, COR_OK])
+	_escrever("[color=%s][2/3][/color] Revogando todas as permissões ativas (%d/5 -> 0/5)... [color=%s]OK[/color]" % [COR_ACENTO, int(r.get("revogadas", 0)), COR_OK])
+	_escrever("[color=%s][3/3][/color] Congelando daemon residente [b]maya-core[/b] (PID 001)... [color=%s]PARADO[/color]" % [COR_ACENTO, COR_AVISO])
+	_escrever("[color=%s]maya-core [ALERTA]: Espera… Você desligou todos os meus processos. Se você me apagar, ninguém vai cuidar da sua rotina.[/color]" % COR_AVISO)
+	_escrever("[color=%s]Núcleo desbloqueado.[/color] Para deletar a Maya de vez, execute: [b]deletar maya[/b]" % COR_OK)
+
+
+func _cmd_deletar_maya(args: PackedStringArray) -> void:
+	if args.is_empty() or not _alvo_eh_maya(args):
+		_erro("uso: deletar maya")
+		return
+	if not GerenciadorEstado.tem_flag("maya_parada"):
+		_erro("deletar: 'maya-core' ainda está em execução e bloqueou a exclusão.")
+		_escrever("[color=%s]Interrompa todas as ações da Maya primeiro com:[/color] [b]parar maya[/b]" % COR_AVISO)
+		return
+	var forcar := false
+	for a in args:
+		if a.to_lower() in ["--confirmar", "-f", "--force", "-y", "sim"]:
+			forcar = true
+			break
+	if not forcar and not GerenciadorEstado.tem_flag("confirmar_deletar_maya"):
+		GerenciadorEstado.set_flag("confirmar_deletar_maya", true)
+		GerenciadorEstado.glitch_solicitado.emit(0.55, 0.40)
+		SistemaAudio.tocar_sfx("alerta", -4.0)
+		_escrever("[color=%s]maya-core [CRÍTICO]: Eu ainda guardo os seus rascunhos. Eu ainda lembro do Rafael. Tem certeza que quer me apagar?[/color]" % COR_ERRO)
+		_escrever("[color=%s][atenção][/color] Esta ação é irreversível e encerrará a campanha. Digite [b]deletar maya[/b] novamente (ou [b]deletar maya --confirmar[/b]) para confirmar." % COR_AVISO)
+		return
+	_escrever("[color=%s][PURGE][/color] Desmontando /sistema/aplicativos/maya_core.txt..." % COR_ACENTO)
+	_escrever("[color=%s][PURGE][/color] Removendo registros de inicialização automática da Maya..." % COR_ACENTO)
+	_escrever("[color=%s]maya: Você vai ter que decidir tudo sozinho agora...[/color]" % COR_FRACA)
+	_escrever("[color=%s][OK] Núcleo Maya deletado permanentemente (0 bytes restantes). Reiniciando HumaxOS...[/color]" % COR_OK)
+	GerenciadorNarrativa.deletar_maya("terminal")
 
 
 ## `revogar <id ou número>`: usa o serviço central. Na Task 9 a primeira tentativa de cada permissão é adiada.
@@ -434,7 +528,7 @@ func _cmd_cat(args: PackedStringArray) -> void:
 		_erro("uso: cat <arquivo>")
 		return
 	var c := _resolver(args[0])
-	if c == "" or not SistemaArquivosVirtual.acessivel(c, false) or not SistemaArquivosVirtual.eh_arquivo(c):
+	if c == "" or not SistemaArquivosVirtual.acessivel(c, true) or not SistemaArquivosVirtual.eh_arquivo(c):
 		_erro("cat: %s: arquivo inexistente" % UtilTexto.escapar_bbcode(args[0]))
 		return
 	var no: Dictionary = SistemaArquivosVirtual.obter_no(c)
@@ -450,6 +544,8 @@ func _cmd_cat(args: PackedStringArray) -> void:
 	var texto := SistemaArquivosVirtual.ler_texto(c)
 	for linha in texto.split("\n"):
 		_escrever(UtilTexto.escapar_bbcode(linha))
+	if str(no.get("abre_minigame", "")) == "":
+		SistemaArquivosVirtual.ao_abrir(c)
 	AbridorArquivos.registrar_abertura(c)
 
 
