@@ -235,9 +235,6 @@ static func resetar() -> void:
 	_desbloqueadas.clear()
 	_desbloqueadas_sessao.clear()
 	if SistemaPersistencia.habilitado:
-		var arq: String = _caminho()
-		if FileAccess.file_exists(arq):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(arq))
 		_salvar()
 
 

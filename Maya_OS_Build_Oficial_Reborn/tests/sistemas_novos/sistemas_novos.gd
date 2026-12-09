@@ -26,6 +26,7 @@ const MODULOS: Array = [
 	["Caixa de entrada visual, wallpapers, feedback da Dependência, painel da Maya e trilhas dinâmicas", "res://tests/sistemas_novos/modulo_ux_v22.gd"],
 	["Avatar da Maya: mesmo componente e mesmo 'M' no Novo Jogo e no painel, cor pela Dependência e acessibilidade", "res://tests/sistemas_novos/modulo_avatar_maya.gd"],
 	["Painel da Maya: layout com os 4 botões do topo, rolagem lateral e nada cortado em 420, 560 e 900 px", "res://tests/sistemas_novos/modulo_painel_maya_layout.gd"],
+	["Protocolo de contenção da Maya, reset de conquistas e isolamento de trilhas de epílogo (v2.1/v2.2)", "res://tests/sistemas_novos/modulo_contencao_e_audio_v21.gd"],
 ]
 
 
