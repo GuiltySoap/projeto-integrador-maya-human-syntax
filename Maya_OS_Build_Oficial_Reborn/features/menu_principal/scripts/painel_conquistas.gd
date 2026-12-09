@@ -4,24 +4,29 @@ extends Control
 ## desbloqueadas, bloqueadas e secretas. Fecha com "Voltar" ou Esc e rola por mouse, setas, PageUp/PageDown, Home e End.
 
 signal fechado
+signal conquistas_alteradas
 
 const PASSO_ROLAGEM := 72
 
 var _aberto: bool = false
 var _foco_anterior: Control = null
 
+@onready var _centro: Control = %Centro
 @onready var _rot_resumo: Label = %RotuloResumo
 @onready var _barra_progresso: ProgressBar = %BarraProgresso
 @onready var _rolagem: ScrollContainer = %Rolagem
 @onready var _conteudo: VBoxContainer = %Conteudo
+@onready var _botao_resetar: Button = %BotaoResetar
 @onready var _botao_voltar: Button = %BotaoVoltar
+@onready var _confirmacao: PainelConfirmacao = %ConfirmacaoReset
 
 
 func _ready() -> void:
 	visible = false
 	UiKit.refs_ok(self, {
-		"RotuloResumo": _rot_resumo, "BarraProgresso": _barra_progresso,
-		"Rolagem": _rolagem, "Conteudo": _conteudo, "BotaoVoltar": _botao_voltar,
+		"Centro": _centro, "RotuloResumo": _rot_resumo, "BarraProgresso": _barra_progresso,
+		"Rolagem": _rolagem, "Conteudo": _conteudo, "BotaoResetar": _botao_resetar,
+		"BotaoVoltar": _botao_voltar, "ConfirmacaoReset": _confirmacao,
 	})
 
 
@@ -43,6 +48,9 @@ func abrir() -> void:
 func fechar() -> void:
 	if not _aberto:
 		return
+	if _confirmacao != null and _confirmacao.esta_aberto():
+		_confirmacao.fechar()
+		UiKit.travar_foco(_centro, false)
 	_aberto = false
 	visible = false
 	if _foco_anterior != null and is_instance_valid(_foco_anterior) and _foco_anterior.is_visible_in_tree() and _foco_anterior.focus_mode != Control.FOCUS_NONE:
@@ -59,6 +67,10 @@ func _preencher() -> void:
 	_rot_resumo.text = "%d de %d desbloqueadas (%d%%)" % [feitas, tot, pct]
 	_barra_progresso.max_value = float(tot)
 	_barra_progresso.value = float(feitas)
+	if _botao_resetar != null:
+		_botao_resetar.disabled = feitas == 0
+		_botao_resetar.tooltip_text = "Nenhuma conquista desbloqueada para resetar." if feitas == 0 else "Apaga todas as conquistas desbloqueadas."
+		_ligar_foco_rodape()
 
 	for categoria in SistemaConquistas.CATEGORIAS:
 		var rot_cat := Label.new()
@@ -154,7 +166,7 @@ func _criar_cartao(d: Dictionary) -> PanelContainer:
 
 
 func _input(evento: InputEvent) -> void:
-	if not _aberto:
+	if not _aberto or (_confirmacao != null and _confirmacao.esta_aberto()):
 		return
 	if evento.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -181,6 +193,43 @@ func _input(evento: InputEvent) -> void:
 
 func _rolar(pixels: int) -> void:
 	_rolagem.scroll_vertical = maxi(0, _rolagem.scroll_vertical + pixels)
+
+
+func _ligar_foco_rodape() -> void:
+	if _botao_resetar == null or _botao_voltar == null:
+		return
+	UiKit.ligar_foco_circular([_botao_resetar, _botao_voltar])
+	if not _botao_resetar.disabled:
+		_botao_resetar.focus_neighbor_left = _botao_resetar.get_path_to(_botao_voltar)
+		_botao_resetar.focus_neighbor_right = _botao_resetar.get_path_to(_botao_voltar)
+		_botao_voltar.focus_neighbor_left = _botao_voltar.get_path_to(_botao_resetar)
+		_botao_voltar.focus_neighbor_right = _botao_voltar.get_path_to(_botao_resetar)
+
+
+func _ao_pedir_reset() -> void:
+	if SistemaConquistas.contagem() <= 0 or _confirmacao == null or _confirmacao.esta_aberto():
+		return
+	SistemaAudio.tocar_sfx("clique", -8.0)
+	UiKit.travar_foco(_centro, true)
+	_confirmacao.perguntar(
+		"Resetar conquistas?\n\nTodas as conquistas desbloqueadas voltarão ao estado inicial (0/%d). O salvamento da campanha e as configurações do jogo serão mantidos." % SistemaConquistas.total(),
+		"Resetar", "Cancelar", true
+	)
+
+
+func _ao_confirmar_reset() -> void:
+	UiKit.travar_foco(_centro, false)
+	SistemaConquistas.resetar()
+	SistemaAudio.tocar_sfx("clique", -6.0)
+	_preencher()
+	conquistas_alteradas.emit()
+	_botao_voltar.call_deferred("grab_focus")
+
+
+func _ao_cancelar_reset() -> void:
+	UiKit.travar_foco(_centro, false)
+	_ligar_foco_rodape()
+	_botao_resetar.call_deferred("grab_focus")
 
 
 func _ao_voltar() -> void:

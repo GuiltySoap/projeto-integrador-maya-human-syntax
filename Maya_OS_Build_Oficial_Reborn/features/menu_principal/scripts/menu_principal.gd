@@ -54,6 +54,7 @@ func _ready() -> void:
 			"DialogoConfirmacao": _dialogo, "IndicadorCarregamento": _indicador}):
 		return
 	_cx.ligar(GerenciadorConfiguracoes.configuracao_alterada, _ao_configuracao)
+	_cx.ligar(_painel_conquistas.conquistas_alteradas, _atualizar_rotulo_conquistas)
 	_aplicar_cores()
 	var motor: Dictionary = Engine.get_version_info()
 	_rot_versao.text = "HumaxOS 1.0 — simulação · Godot %s" % str(motor.get("string", "4.x"))
@@ -220,7 +221,13 @@ func _ao_sair() -> void:
 
 
 # ------------------------------------------------------------------ respostas dos painéis
+func _atualizar_rotulo_conquistas() -> void:
+	if _btn_conquistas != null:
+		_btn_conquistas.text = "Conquistas (%d/%d)" % [SistemaConquistas.contagem(), SistemaConquistas.total()]
+
+
 func _ao_painel_fechado() -> void:
+	_atualizar_rotulo_conquistas()
 	_fechar_modal()
 
 
