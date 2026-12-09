@@ -210,6 +210,10 @@ func _focar_primeiro() -> void:
 
 # ------------------------------------------------------------------ status evolutivo
 static func texto_papel_atual() -> String:
+	if GerenciadorEstado.tem_flag("maya_deletada"):
+		return "Núcleo removido"
+	if GerenciadorEstado.tem_flag("maya_parada"):
+		return "Processos interrompidos"
 	var etapa: int = GerenciadorEstado.etapa_atual
 	var dep: int = GerenciadorEstado.dependencia_maya()
 	if etapa >= 9:

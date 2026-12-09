@@ -34,6 +34,7 @@ func _ready() -> void:
 	_cx.ligar(GerenciadorJanelas.janelas_alteradas, _reconstruir_janelas)
 	_cx.ligar(GerenciadorJanelas.catalogo_alterado, _reconstruir_fixados)
 	_cx.ligar(GerenciadorEstado.permissao_alterada, _ao_permissao)
+	_cx.ligar(GerenciadorEstado.flag_alterada, _ao_flag_maya)
 	_cx.ligar(SistemaNotificacoes.historico_alterado, _atualizar_notificacoes)
 	_cx.ligar(RelogioGlobal.minuto_mudou, _ao_minuto)
 	_aplicar_marca()
@@ -63,7 +64,15 @@ func atualizar_tudo() -> void:
 	_ao_permissao("", false)
 	_atualizar_notificacoes()
 	_atualizar_relogio()
+	_widget_maya.visible = not GerenciadorEstado.tem_flag("maya_deletada")
 	_widget_maya.atualizar()
+
+
+func _ao_flag_maya(nome: String, _valor: Variant) -> void:
+	if nome == "maya_deletada" and _widget_maya != null:
+		_widget_maya.visible = not GerenciadorEstado.tem_flag("maya_deletada")
+	elif nome == "maya_parada" and _widget_maya != null:
+		_widget_maya.atualizar()
 
 
 func definir_menu_aberto(aberto: bool) -> void:
