@@ -162,7 +162,7 @@ if os.path.exists(pg):
             nome, val = l.split("=", 1)
             caminho = val.strip().strip('"').lstrip("*")
             if caminho.startswith("res://"):
-                autoloads[nome.strip()] = os.path.join(RAIZ, caminho[6:])
+                autoloads[nome.strip()] = os.path.normpath(os.path.join(RAIZ, caminho[6:]))
             else:
                 aviso(pg, 1, "autoload '%s' não usa caminho res:// (%s)" % (nome.strip(), caminho))
 
@@ -550,7 +550,7 @@ def checar_cena(p, texto):
                 nos.add(m.group(1) if m.group(3) == "." else m.group(3) + "/" + m.group(1))
     m = re.search(r'script = ExtResource\("([^"]+)"\)', texto)
     if m and m.group(1) in ids:
-        alvo = os.path.join(RAIZ, ids[m.group(1)][6:])
+        alvo = os.path.normpath(os.path.join(RAIZ, ids[m.group(1)][6:]))
         if alvo in scripts:
             for n, bruta, cod in infos[alvo]["linhas"]:
                 for ref in re.findall(r"(?<![\w])\$([\w/]+)", cod):
@@ -613,7 +613,7 @@ for p, t in cenas.items():
     unicos = set(n for n, u in nos_da_cena(t) if u)
     sid = script_da_raiz(t)
     if sid in ids:
-        alvo = os.path.join(RAIZ, ids[sid][6:])
+        alvo = os.path.normpath(os.path.join(RAIZ, ids[sid][6:]))
         if alvo in scripts:
             for n, bruta, cod in infos[alvo]["linhas"]:
                 if "@onready" in cod or "get_node" in cod:
