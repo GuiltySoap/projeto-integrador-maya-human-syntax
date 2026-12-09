@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://features/menu_principal/scripts/painel_conquistas.gd" id="1_conq"]
+[ext_resource type="PackedScene" path="res://shared/ui/painel_confirmacao/scenes/painel_confirmacao.tscn" id="2_conf"]
 
 [node name="PainelConquistas" type="Control"]
 visible = false
@@ -22,6 +23,7 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.78)
 
 [node name="Centro" type="CenterContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -97,6 +99,13 @@ theme_type_variation = &"RotuloFraco12Mono"
 text = "↑ ↓ ou roda do mouse rolam · Esc volta"
 vertical_alignment = 1
 
+[node name="BotaoResetar" type="Button" parent="Centro/Painel/Margem/Caixa/Rodape"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 42)
+layout_mode = 2
+theme_type_variation = &"BotaoPerigo"
+text = "Resetar conquistas"
+
 [node name="BotaoVoltar" type="Button" parent="Centro/Painel/Margem/Caixa/Rodape"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 42)
@@ -104,4 +113,11 @@ layout_mode = 2
 theme_type_variation = &"BotaoPrimario"
 text = "Voltar"
 
+[node name="ConfirmacaoReset" parent="." instance=ExtResource("2_conf")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[connection signal="pressed" from="Centro/Painel/Margem/Caixa/Rodape/BotaoResetar" to="." method="_ao_pedir_reset"]
 [connection signal="pressed" from="Centro/Painel/Margem/Caixa/Rodape/BotaoVoltar" to="." method="_ao_voltar"]
+[connection signal="confirmado" from="ConfirmacaoReset" to="." method="_ao_confirmar_reset"]
+[connection signal="cancelado" from="ConfirmacaoReset" to="." method="_ao_cancelar_reset"]
